@@ -102,7 +102,7 @@ describe('Cluster Lucene Reindex - administration page', () => {
             const sent = asList<Operation>(request.body).find(({operationName}) => operationName === 'ClusterLuceneReindexNode');
             expect(sent?.variables).to.deep.equal({nodeId: NODES[1], checkConsistency: true});
         });
-        cy.contains('[role="status"]', `Reindexation requested for node ${NODES[1]}`).should('exist');
+        cy.contains('output', `Reindexation requested for node ${NODES[1]}`).should('exist');
     });
 
     it('shows the refusal of the server to the user', () => {
