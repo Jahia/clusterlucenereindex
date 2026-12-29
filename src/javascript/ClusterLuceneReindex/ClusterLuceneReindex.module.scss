@@ -26,7 +26,8 @@
     padding: 3rem;
 }
 
-.clr_description {
+/* Two classes on the texts below: Moonstone sets the margin of a Typography to 0 with one class. */
+.clr_card .clr_description {
     margin-bottom: var(--moon-spacing-medium);
 }
 
@@ -99,7 +100,8 @@
     color: #4a4f57;
 }
 
-.clr_sectionTitle {
+.clr_card .clr_sectionTitle {
+    margin-top: var(--moon-spacing-big);
     margin-bottom: var(--moon-spacing-small);
 }
 
