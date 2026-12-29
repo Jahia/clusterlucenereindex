@@ -16,6 +16,7 @@ import java.util.Collections;
 
 import javax.jcr.RepositoryException;
 
+import org.jahia.modules.graphql.provider.dxm.BaseGqlClientException;
 import org.jahia.modules.lucenereindex.flow.ReindexManager;
 import org.jahia.services.usermanager.JahiaUser;
 import org.junit.Before;
@@ -42,7 +43,7 @@ public class ClusterLuceneReindexMutationTest {
     }
 
     private void assertRefused(String code, ThrowingRunnable call) throws Exception {
-        ReindexGqlException ex = assertThrows(ReindexGqlException.class, call);
+        BaseGqlClientException ex = assertThrows(BaseGqlClientException.class, call);
         assertEquals(code, ex.getExtensions().get("code"));
         verify(manager, never()).putNodeForReindex(any(), anyBoolean());
         verify(manager, never()).reindexFull(anyBoolean());
@@ -128,7 +129,7 @@ public class ClusterLuceneReindexMutationTest {
 
         for (ThrowingRunnable call : Arrays.<ThrowingRunnable>asList(
                 () -> mutation.reindexNode("node-a", false), () -> mutation.reindexAllNodes(false))) {
-            ReindexGqlException ex = assertThrows(ReindexGqlException.class, call);
+            BaseGqlClientException ex = assertThrows(BaseGqlClientException.class, call);
             assertEquals("QUEUE_FAILED", ex.getExtensions().get("code"));
             assertTrue(!ex.getMessage().contains("internal detail"));
         }
@@ -136,8 +137,9 @@ public class ClusterLuceneReindexMutationTest {
 
     @Test
     public void failsWhenTheServiceIsMissing() {
-        ReindexGqlException ex = assertThrows(ReindexGqlException.class,
-                () -> new ClusterLuceneReindexMutation(null, () -> administrator, administrator::equals).reindexAllNodes(false));
+        ClusterLuceneReindexMutation withoutService = new ClusterLuceneReindexMutation(null, () -> administrator, administrator::equals);
+
+        BaseGqlClientException ex = assertThrows(BaseGqlClientException.class, () -> withoutService.reindexAllNodes(false));
 
         assertEquals("SERVICE_UNAVAILABLE", ex.getExtensions().get("code"));
     }

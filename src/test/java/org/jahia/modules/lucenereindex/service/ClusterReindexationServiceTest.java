@@ -4,7 +4,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import javax.jcr.Repository;
 
 import org.apache.jackrabbit.core.JahiaRepositoryImpl;
 import org.jahia.services.content.JCRNodeWrapper;
@@ -66,7 +69,11 @@ public class ClusterReindexationServiceTest {
     @Test
     public void unexpectedRepositoryType_isIgnored() throws Exception {
         // Must log and return instead of throwing ClassCastException.
-        ClusterReindexationService.scheduleReindexing(new Object(), true);
+        Repository unexpected = mock(Repository.class);
+
+        ClusterReindexationService.scheduleReindexing(unexpected, true);
         ClusterReindexationService.scheduleReindexing(null, false);
+
+        verifyNoInteractions(unexpected);
     }
 }

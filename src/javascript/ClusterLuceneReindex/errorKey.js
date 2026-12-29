@@ -1,4 +1,4 @@
-/** The codes that the server puts in the extensions of its errors (ReindexGqlException.Code). */
+/** The codes that the server puts in the extensions of its errors (ReindexError). */
 const KNOWN_CODES = ['SERVICE_UNAVAILABLE', 'ACCESS_DENIED', 'NOT_A_CLUSTER', 'NODES_UNAVAILABLE', 'UNKNOWN_NODE', 'QUEUE_FAILED'];
 
 /** Returns the translation key of a GraphQL error, or the given one when the error has no known code. */
