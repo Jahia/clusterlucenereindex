@@ -37,6 +37,9 @@ All notable changes to the clusterlucenereindex module are documented in this fi
   action input (`nodeId`) is also trimmed and rejected when blank.
 
 ### Fixed
+- **A reindex can be started again on Jahia 8.2.3.11.** The administrator check of the `clusterReindex`
+  action always failed there with an error 500 (`Site id not supported, use sitekey`), so no request was
+  queued. The GraphQL API reads the server administrators group instead.
 - **The menu entry of the module has an icon** in the server administration.
 - **Reindex requests are no longer silently lost.** The watchdog now schedules the local
   reindex *before* removing the queue entry, so a failure while scheduling no longer drops
