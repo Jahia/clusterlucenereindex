@@ -69,17 +69,17 @@ export const ClusterLuceneReindexAdmin = () => {
 
     return (
         <LayoutContent hasPadding className={styles.clr_layout} header={header}>
-            <div role="status" aria-live="polite" aria-atomic="true" className={styles.clr_message}>
-                {result && !result.isError && <div className={`${styles.clr_alert} ${styles['clr_alert--success']}`}>{result.text}</div>}
-            </div>
+            <output aria-live="polite" aria-atomic="true" className={styles.clr_message}>
+                {result && !result.isError && <span className={`${styles.clr_alert} ${styles['clr_alert--success']}`}>{result.text}</span>}
+            </output>
             <div role="alert" aria-live="assertive" aria-atomic="true" className={styles.clr_message}>
                 {error && <div className={`${styles.clr_alert} ${styles['clr_alert--error']}`}>{t(errorKey(error, 'error.LOAD_FAILED'))}</div>}
                 {result?.isError && <div className={`${styles.clr_alert} ${styles['clr_alert--error']}`}>{result.text}</div>}
             </div>
 
             {loading && (
-                <div className={styles.clr_loading} role="status">
-                    <span className={styles.clr_srOnly}>{t('loading')}</span>
+                <div className={styles.clr_loading}>
+                    <output className={styles.clr_srOnly}>{t('loading')}</output>
                     <Loader size="big"/>
                 </div>
             )}
