@@ -34,12 +34,11 @@ public class ClusterLuceneReindexMutationTest {
         when(manager.isCluster()).thenReturn(true);
         when(manager.getClusterNodeIds()).thenReturn(Arrays.asList("node-a", "node-b"));
         administrator = mock(JahiaUser.class);
-        when(administrator.isAdminMember(0)).thenReturn(true);
         mutation = as(administrator);
     }
 
     private ClusterLuceneReindexMutation as(JahiaUser user) {
-        return new ClusterLuceneReindexMutation(manager, () -> user);
+        return new ClusterLuceneReindexMutation(manager, () -> user, administrator::equals);
     }
 
     private void assertRefused(String code, ThrowingRunnable call) throws Exception {
@@ -96,7 +95,6 @@ public class ClusterLuceneReindexMutationTest {
     @Test
     public void refusesAUserWhoIsNotAServerAdministrator() throws Exception {
         JahiaUser user = mock(JahiaUser.class);
-        when(user.isAdminMember(0)).thenReturn(false);
 
         assertRefused("ACCESS_DENIED", () -> as(user).reindexNode("node-a", false));
         assertRefused("ACCESS_DENIED", () -> as(user).reindexAllNodes(false));
@@ -139,7 +137,7 @@ public class ClusterLuceneReindexMutationTest {
     @Test
     public void failsWhenTheServiceIsMissing() {
         ReindexGqlException ex = assertThrows(ReindexGqlException.class,
-                () -> new ClusterLuceneReindexMutation(null, () -> administrator).reindexAllNodes(false));
+                () -> new ClusterLuceneReindexMutation(null, () -> administrator, administrator::equals).reindexAllNodes(false));
 
         assertEquals("SERVICE_UNAVAILABLE", ex.getExtensions().get("code"));
     }

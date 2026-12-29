@@ -1,6 +1,7 @@
 package org.jahia.modules.lucenereindex.graphql;
 
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import javax.jcr.RepositoryException;
@@ -25,10 +26,13 @@ public class ClusterLuceneReindexMutation {
 
     private final ReindexManager reindexManager;
     private final Supplier<JahiaUser> currentUser;
+    private final Predicate<JahiaUser> isServerAdministrator;
 
-    ClusterLuceneReindexMutation(ReindexManager reindexManager, Supplier<JahiaUser> currentUser) {
+    ClusterLuceneReindexMutation(ReindexManager reindexManager, Supplier<JahiaUser> currentUser,
+            Predicate<JahiaUser> isServerAdministrator) {
         this.reindexManager = reindexManager;
         this.currentUser = currentUser;
+        this.isServerAdministrator = isServerAdministrator;
     }
 
     @GraphQLField
@@ -70,7 +74,7 @@ public class ClusterLuceneReindexMutation {
     /** A reindex is heavy: the permission of the page is not enough, the user must administrate the server. */
     private void requireServerAdministrator() {
         final JahiaUser user = currentUser.get();
-        if (user == null || !user.isAdminMember(0)) {
+        if (user == null || !isServerAdministrator.test(user)) {
             logger.warn("Refused a cluster reindex request of user {}", user != null ? user.getUsername() : "anonymous");
             throw new ReindexGqlException(Code.ACCESS_DENIED);
         }
