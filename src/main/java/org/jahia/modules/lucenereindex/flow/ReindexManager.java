@@ -54,20 +54,21 @@ public class ReindexManager {
         return null;
     }
 
+    /** Returns the cluster members. The set is empty when they cannot be read. */
     @SuppressWarnings("unchecked")
     public Set<Object> getClusterNodes() {
         Object clusterManager = getClusterManager();
         if (clusterManager == null) {
             logger.warn(CELLAR_UNAVAILABLE);
-            return null;
+            return Collections.emptySet();
         }
         try {
             Object result = MethodUtils.invokeExactMethod(clusterManager, "listNodes", null);
-            return (result instanceof Set) ? (Set<Object>) result : null;
+            return (result instanceof Set) ? (Set<Object>) result : Collections.emptySet();
         } catch (ReflectiveOperationException ex) {
             logger.error("Unable to list cluster nodes", ex);
         }
-        return null;
+        return Collections.emptySet();
     }
 
     public String getLocalClusterId() {
@@ -91,12 +92,8 @@ public class ReindexManager {
      * read, because a running cluster always has at least its local member.
      */
     public List<String> getClusterNodeIds() {
-        final Set<Object> nodes = getClusterNodes();
-        if (nodes == null) {
-            return Collections.emptyList();
-        }
         final List<String> ids = new ArrayList<>();
-        for (Object clusterNode : nodes) {
+        for (Object clusterNode : getClusterNodes()) {
             final String id = getClusterId(clusterNode);
             if (id == null) {
                 logger.warn("Skipping a cluster member whose id could not be resolved");

@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 
 import org.jahia.modules.graphql.provider.dxm.security.GraphQLRequiresPermission;
 import org.jahia.modules.lucenereindex.flow.ReindexManager;
-import org.jahia.modules.lucenereindex.graphql.ReindexGqlException.Code;
 
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
@@ -46,7 +45,7 @@ public class ClusterLuceneReindexQuery {
 
     static ReindexManager requireManager(ReindexManager manager) {
         if (manager == null) {
-            throw new ReindexGqlException(Code.SERVICE_UNAVAILABLE);
+            throw ReindexError.SERVICE_UNAVAILABLE.toException();
         }
         return manager;
     }
@@ -54,7 +53,7 @@ public class ClusterLuceneReindexQuery {
     static List<String> requireNodeIds(ReindexManager manager) {
         final List<String> ids = manager.getClusterNodeIds();
         if (ids.isEmpty()) {
-            throw new ReindexGqlException(Code.NODES_UNAVAILABLE);
+            throw ReindexError.NODES_UNAVAILABLE.toException();
         }
         return ids;
     }

@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.jahia.modules.graphql.provider.dxm.BaseGqlClientException;
 import org.jahia.modules.graphql.provider.dxm.security.GraphQLRequiresPermission;
 import org.jahia.modules.lucenereindex.flow.ReindexManager;
 import org.junit.Before;
@@ -72,15 +73,16 @@ public class ClusterLuceneReindexQueryTest {
         when(manager.isCluster()).thenReturn(true);
         when(manager.getClusterNodeIds()).thenReturn(Collections.emptyList());
 
-        ReindexGqlException ex = assertThrows(ReindexGqlException.class, () -> query.getNodes());
+        BaseGqlClientException ex = assertThrows(BaseGqlClientException.class, () -> query.getNodes());
 
         assertEquals("NODES_UNAVAILABLE", ex.getExtensions().get("code"));
     }
 
     @Test
     public void failsWhenTheServiceIsMissing() {
-        ReindexGqlException ex = assertThrows(ReindexGqlException.class,
-                () -> new ClusterLuceneReindexQuery(null).isCluster());
+        ClusterLuceneReindexQuery withoutService = new ClusterLuceneReindexQuery(null);
+
+        BaseGqlClientException ex = assertThrows(BaseGqlClientException.class, withoutService::isCluster);
 
         assertEquals("SERVICE_UNAVAILABLE", ex.getExtensions().get("code"));
     }

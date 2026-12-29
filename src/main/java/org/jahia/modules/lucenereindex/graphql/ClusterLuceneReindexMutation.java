@@ -8,7 +8,6 @@ import javax.jcr.RepositoryException;
 
 import org.jahia.modules.graphql.provider.dxm.security.GraphQLRequiresPermission;
 import org.jahia.modules.lucenereindex.flow.ReindexManager;
-import org.jahia.modules.lucenereindex.graphql.ReindexGqlException.Code;
 import org.jahia.services.usermanager.JahiaUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,14 +43,14 @@ public class ClusterLuceneReindexMutation {
             @GraphQLName("checkConsistency") @GraphQLDescription("Also run a repository consistency check after the reindex. Off by default, because it can take much longer than the reindex.") Boolean checkConsistency) {
         requireServerAdministrator();
         if (!requireClusterNodeIds().contains(nodeId)) {
-            throw new ReindexGqlException(Code.UNKNOWN_NODE);
+            throw ReindexError.UNKNOWN_NODE.toException();
         }
         try {
             reindexManager.putNodeForReindex(nodeId, Boolean.TRUE.equals(checkConsistency));
             return true;
         } catch (RepositoryException ex) {
             logger.error("Cannot queue the reindex of node {}", nodeId, ex);
-            throw new ReindexGqlException(Code.QUEUE_FAILED);
+            throw ReindexError.QUEUE_FAILED.toException();
         }
     }
 
@@ -67,7 +66,7 @@ public class ClusterLuceneReindexMutation {
             return reindexManager.reindexFull(Boolean.TRUE.equals(checkConsistency));
         } catch (RepositoryException ex) {
             logger.error("Cannot queue the reindex of every node", ex);
-            throw new ReindexGqlException(Code.QUEUE_FAILED);
+            throw ReindexError.QUEUE_FAILED.toException();
         }
     }
 
@@ -76,13 +75,13 @@ public class ClusterLuceneReindexMutation {
         final JahiaUser user = currentUser.get();
         if (user == null || !isServerAdministrator.test(user)) {
             logger.warn("Refused a cluster reindex request of user {}", user != null ? user.getUsername() : "anonymous");
-            throw new ReindexGqlException(Code.ACCESS_DENIED);
+            throw ReindexError.ACCESS_DENIED.toException();
         }
     }
 
     private List<String> requireClusterNodeIds() {
         if (!ClusterLuceneReindexQuery.requireManager(reindexManager).isCluster()) {
-            throw new ReindexGqlException(Code.NOT_A_CLUSTER);
+            throw ReindexError.NOT_A_CLUSTER.toException();
         }
         return ClusterLuceneReindexQuery.requireNodeIds(reindexManager);
     }

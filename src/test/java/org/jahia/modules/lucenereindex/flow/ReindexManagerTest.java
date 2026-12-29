@@ -177,7 +177,7 @@ public class ReindexManagerTest {
     @Test
     public void listsNoNodeWhenTheClusterManagerIsUnavailable() {
         ReindexManager spied = spy(new ReindexManager());
-        doReturn(null).when(spied).getClusterNodes();
+        doReturn(Collections.emptySet()).when(spied).getClusterNodes();
 
         assertEquals(Collections.emptyList(), spied.getClusterNodeIds());
     }
