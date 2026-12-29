@@ -24,7 +24,7 @@
     "withCheck": "La réindexation sera lancée AVEC une vérification de cohérence du référentiel. Cette vérification peut durer bien plus longtemps que la réindexation.",
     "withoutCheck": "La réindexation sera lancée sans vérification de cohérence. Elle peut être longue sur un référentiel volumineux.",
     "cancel": "Annuler",
-    "start": "Lancer la réindexation"
+    "start": "Réindexer"
   },
   "result": {
     "node": "Réindexation demandée pour le nœud {{id}}. Le nœud la lance à son prochain contrôle, dans les 30 secondes par défaut.",

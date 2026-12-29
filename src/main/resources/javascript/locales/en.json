@@ -24,7 +24,7 @@
     "withCheck": "The reindexation will run WITH a repository consistency check. The check can take much longer than the reindexation.",
     "withoutCheck": "The reindexation will run without a consistency check. It can take a long time on a large repository.",
     "cancel": "Cancel",
-    "start": "Start the reindexation"
+    "start": "Reindex"
   },
   "result": {
     "node": "Reindexation requested for node {{id}}. The node starts it at its next check, within 30 seconds by default.",

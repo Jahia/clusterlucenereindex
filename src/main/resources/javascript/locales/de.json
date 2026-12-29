@@ -24,7 +24,7 @@
     "withCheck": "Die Neuindexierung wird MIT einer Konsistenzprüfung des Repositorys gestartet. Die Prüfung kann viel länger dauern als die Neuindexierung.",
     "withoutCheck": "Die Neuindexierung wird ohne Konsistenzprüfung gestartet. Bei einem großen Repository kann sie lange dauern.",
     "cancel": "Abbrechen",
-    "start": "Neuindexierung starten"
+    "start": "Neu indexieren"
   },
   "result": {
     "node": "Neuindexierung für den Knoten {{id}} angefordert. Der Knoten startet sie bei seiner nächsten Prüfung, standardmäßig innerhalb von 30 Sekunden.",
