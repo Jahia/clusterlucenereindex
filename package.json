@@ -1,6 +1,6 @@
 {
   "name": "@jahia/clusterlucenereindex",
-  "version": "2.0.1-SNAPSHOT",
+  "version": "3.0.0-SNAPSHOT",
   "type": "module",
   "private": true,
   "description": "Administration page that starts a Lucene reindex on the nodes of a Jahia cluster",
