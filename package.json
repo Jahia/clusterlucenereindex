@@ -11,7 +11,7 @@
     "clean:all": "yarn clean && rimraf node_modules node",
     "test": "vitest run --coverage",
     "tdd": "vitest",
-    "lint": "eslint --ext js,jsx src",
+    "lint": "eslint --ext js,jsx src/javascript",
     "lint:fix": "yarn lint --fix",
     "sync-pom": "sync-pom-version --use-yarn",
     "build:production": "yarn test && yarn build"

@@ -37,14 +37,12 @@ This is the method you will use when developing or debugging a single test.
 
 ## What's covered
 
-- `01-clusterReindexSettings.cy.ts` - the settings page renders for an admin, and correctly
-  reports a non-clustered environment on this single-node harness.
-- `02-clusterReindexAction-security.cy.ts` - the authorization and CSRF gates added in the
-  cluster-reindex-hardening review are enforced end-to-end: an unauthenticated caller and a
-  caller with a missing/mismatched CSRF token are both rejected with `403`, before any reindex
-  action is dispatched.
+The harness has a single Jahia node, and it does not enable the module on any site.
 
-A genuine "happy path" test (submitting a valid `csrfToken` and observing a queued reindex) needs
-a real multi-node cluster, since the reindex form - and the CSRF token field - only render when
-`ReindexManager.isCluster()` is true. That scenario is out of scope for this single-node harness
-and is intentionally not simulated here.
+- `01-clusterReindexPage.cy.ts` - the page opens from the server administration without an iframe and
+  reports that there is no cluster. With a stubbed list of nodes, it asks for a confirmation, sends the
+  chosen node and option, and shows the refusal of the real server.
+- `02-clusterReindexApi-security.cy.ts` - the GraphQL API refuses a guest and a user without the
+  `adminUsers` permission, and answers an administrator that there is no cluster.
+
+A real reindex needs a cluster with at least two nodes, so this suite does not start one.

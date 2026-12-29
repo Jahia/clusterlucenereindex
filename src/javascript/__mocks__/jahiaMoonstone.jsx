@@ -1,5 +1,6 @@
 // Test doubles for the @jahia/moonstone components of the page, with the markup of the real ones that the tests need.
 import {useEffect, useRef} from 'react';
+import {createPortal} from 'react-dom';
 
 export const Button = ({label, onClick, isDisabled, size, variant, ...rest}) => (
     <button type="button" disabled={isDisabled} data-size={size} data-variant={variant} onClick={onClick} {...rest}>{label}</button>
@@ -23,18 +24,25 @@ export const TableRow = ({children}) => <tr>{children}</tr>;
 export const TableHeadCell = ({children, width, ...rest}) => <th {...rest}>{children}</th>;
 export const TableBodyCell = ({children, width, ...rest}) => <td {...rest}>{children}</td>;
 
+// As the real Modal, it leaves the page through a portal and hides the rest of the page from assistive technologies.
 export const Modal = ({isOpen, onOpenChange, size, children, ...rest}) => {
     const dialog = useRef(null);
     useEffect(() => {
-        if (isOpen) {
-            dialog.current.querySelector('button').focus();
+        if (!isOpen) {
+            return undefined;
         }
+
+        const outside = [...document.body.children].filter(element => element !== dialog.current);
+        outside.forEach(element => element.setAttribute('aria-hidden', 'true'));
+        dialog.current.querySelector('button').focus();
+        return () => outside.forEach(element => element.removeAttribute('aria-hidden'));
     }, [isOpen]);
-    return isOpen && (
-        <div ref={dialog} role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && onOpenChange(false)} {...rest}>{children}</div>
+    return isOpen && createPortal(
+        <div ref={dialog} role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && onOpenChange(false)} {...rest}>{children}</div>,
+        document.body
     );
 };
 
-export const ModalHeader = ({title, ...rest}) => <header {...rest}>{title}</header>;
+export const ModalHeader = ({title, ...rest}) => <header {...rest}><h4>{title}</h4></header>;
 export const ModalBody = ({children}) => <div>{children}</div>;
 export const ModalFooter = ({children, ...rest}) => <footer {...rest}>{children}</footer>;
