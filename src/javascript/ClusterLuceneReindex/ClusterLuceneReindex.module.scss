@@ -1,0 +1,112 @@
+/* The wrapper of LayoutContent wraps its flex column, so the content takes the width of the page. */
+.clr_layout {
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+/* The white card that holds the content of the page, on the grey background of the administration. */
+.clr_card {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.clr_srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.clr_loading {
+    display: flex;
+    justify-content: center;
+    padding: 3rem;
+}
+
+.clr_description {
+    margin-bottom: var(--moon-spacing-medium);
+}
+
+.clr_message {
+    width: 100%;
+}
+
+.clr_alert {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: var(--moon-spacing-medium);
+    padding: 10px 14px;
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    /* Text on its background: 7.4:1, 7.5:1 and 8.5:1 */
+    &--success {
+        border-color: #388e3c;
+        background-color: #e8f5e9;
+        color: #1b5e20;
+    }
+
+    &--error {
+        border-color: #c62828;
+        background-color: #fdecea;
+        color: #8e1c1c;
+    }
+
+    &--warning {
+        border-color: #b26a00;
+        background-color: #fff8e1;
+        color: #5f3a00;
+    }
+}
+
+.clr_option {
+    margin-bottom: var(--moon-spacing-medium);
+}
+
+.clr_checkboxLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--moon-spacing-small);
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+}
+
+.clr_checkbox {
+    position: static;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+
+    &:focus-visible {
+        outline: 2px solid #0077cc;
+        outline-offset: 2px;
+    }
+}
+
+.clr_hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #4a4f57;
+}
+
+.clr_sectionTitle {
+    margin-bottom: var(--moon-spacing-small);
+}
+
+.clr_nodeId {
+    overflow-wrap: anywhere;
+}
+
+.clr_dialogFooter {
+    gap: var(--moon-spacing-small);
+}

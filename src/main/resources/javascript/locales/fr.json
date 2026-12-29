@@ -1,0 +1,43 @@
+{
+  "label": "Index Lucene du cluster",
+  "title": "Réindexation Lucene du cluster",
+  "loading": "Chargement des nœuds du cluster…",
+  "description": "Reconstruit l'index de recherche Lucene d'un nœud du cluster, ou de tous les nœuds.",
+  "notACluster": "L'environnement actuel n'est pas un cluster.",
+  "warningTitle": "Attention :",
+  "warning": "une réindexation peut être longue, et elle peut être lancée plusieurs fois.",
+  "reindexAll": "Réindexer tous les nœuds",
+  "consistency": {
+    "label": "Vérifier la cohérence du référentiel après la réindexation",
+    "help": "Désactivé par défaut. Sur un référentiel volumineux, cette vérification peut durer bien plus longtemps que la réindexation."
+  },
+  "nodes": {
+    "title": "Nœuds du cluster disponibles",
+    "id": "Identifiant du nœud",
+    "action": "Action",
+    "reindex": "Réindexer",
+    "reindexNode": "Réindexer le nœud {{id}} du cluster"
+  },
+  "confirm": {
+    "titleNode": "Réindexer ce nœud ?",
+    "titleAll": "Réindexer tous les nœuds du cluster ?",
+    "withCheck": "La réindexation sera lancée AVEC une vérification de cohérence du référentiel. Cette vérification peut durer bien plus longtemps que la réindexation.",
+    "withoutCheck": "La réindexation sera lancée sans vérification de cohérence. Elle peut être longue sur un référentiel volumineux.",
+    "cancel": "Annuler",
+    "start": "Lancer la réindexation"
+  },
+  "result": {
+    "node": "Réindexation demandée pour le nœud {{id}}. Le nœud la lance à son prochain contrôle, dans les 30 secondes par défaut.",
+    "all": "Réindexation demandée pour ces nœuds : {{nodes}}. Chaque nœud la lance à son prochain contrôle, dans les 30 secondes par défaut."
+  },
+  "error": {
+    "LOAD_FAILED": "Impossible de charger les nœuds du cluster. Rechargez la page ou consultez le journal du serveur.",
+    "START_FAILED": "Impossible de demander la réindexation. Consultez le journal du serveur.",
+    "SERVICE_UNAVAILABLE": "Le service de réindexation n'est pas disponible. Vérifiez que le module est démarré.",
+    "ACCESS_DENIED": "Seul un administrateur du serveur peut lancer une réindexation.",
+    "NOT_A_CLUSTER": "Ce serveur ne fait pas partie d'un cluster.",
+    "NODES_UNAVAILABLE": "Impossible de lire les nœuds du cluster. Vérifiez que le mode cluster est démarré sur ce serveur.",
+    "UNKNOWN_NODE": "Ce nœud ne fait plus partie du cluster. Rechargez la page pour actualiser la liste.",
+    "QUEUE_FAILED": "La demande n'a pas pu être enregistrée pour tous les nœuds. Consultez le journal du serveur."
+  }
+}

@@ -1,3 +1,43 @@
 {
-  "label" : "Cluster Lucene Index"
+  "label": "Cluster Lucene Index",
+  "title": "Cluster Lucene Reindexation",
+  "loading": "Loading the cluster nodes…",
+  "description": "Rebuild the Lucene search index of one node of the cluster, or of all of them.",
+  "notACluster": "The current environment is not a cluster.",
+  "warningTitle": "Warning:",
+  "warning": "a reindexation can take a long time, and it can be started several times.",
+  "reindexAll": "Reindex all nodes",
+  "consistency": {
+    "label": "Run a repository consistency check after the reindexation",
+    "help": "Off by default. On a large repository, the consistency check can take much longer than the reindexation itself."
+  },
+  "nodes": {
+    "title": "Available cluster nodes",
+    "id": "Cluster member ID",
+    "action": "Action",
+    "reindex": "Reindex",
+    "reindexNode": "Reindex cluster node {{id}}"
+  },
+  "confirm": {
+    "titleNode": "Reindex this node?",
+    "titleAll": "Reindex all the cluster nodes?",
+    "withCheck": "The reindexation will run WITH a repository consistency check. The check can take much longer than the reindexation.",
+    "withoutCheck": "The reindexation will run without a consistency check. It can take a long time on a large repository.",
+    "cancel": "Cancel",
+    "start": "Start the reindexation"
+  },
+  "result": {
+    "node": "Reindexation requested for node {{id}}. The node starts it at its next check, within 30 seconds by default.",
+    "all": "Reindexation requested for these nodes: {{nodes}}. Each node starts it at its next check, within 30 seconds by default."
+  },
+  "error": {
+    "LOAD_FAILED": "The cluster nodes could not be loaded. Reload the page, or look at the server log.",
+    "START_FAILED": "The reindexation could not be requested. Look at the server log.",
+    "SERVICE_UNAVAILABLE": "The reindexation service is not available. Check that the module is started.",
+    "ACCESS_DENIED": "Only a server administrator can start a reindexation.",
+    "NOT_A_CLUSTER": "This server is not part of a cluster.",
+    "NODES_UNAVAILABLE": "The cluster nodes cannot be read. Check that clustering is started on this server.",
+    "UNKNOWN_NODE": "This node is no longer in the cluster. Reload the page to update the list.",
+    "QUEUE_FAILED": "The request could not be saved for every node. Look at the server log."
+  }
 }

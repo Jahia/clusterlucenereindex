@@ -1,0 +1,43 @@
+{
+  "label": "Lucene-Index des Clusters",
+  "title": "Lucene-Neuindexierung des Clusters",
+  "loading": "Die Clusterknoten werden geladen…",
+  "description": "Baut den Lucene-Suchindex eines Clusterknotens oder aller Knoten neu auf.",
+  "notACluster": "Die aktuelle Umgebung ist kein Cluster.",
+  "warningTitle": "Achtung:",
+  "warning": "Eine Neuindexierung kann lange dauern und mehrfach gestartet werden.",
+  "reindexAll": "Alle Knoten neu indexieren",
+  "consistency": {
+    "label": "Nach der Neuindexierung die Konsistenz des Repositorys prüfen",
+    "help": "Standardmäßig deaktiviert. Bei einem großen Repository kann die Konsistenzprüfung viel länger dauern als die Neuindexierung selbst."
+  },
+  "nodes": {
+    "title": "Verfügbare Clusterknoten",
+    "id": "ID des Clusterknotens",
+    "action": "Aktion",
+    "reindex": "Neu indexieren",
+    "reindexNode": "Clusterknoten {{id}} neu indexieren"
+  },
+  "confirm": {
+    "titleNode": "Diesen Knoten neu indexieren?",
+    "titleAll": "Alle Clusterknoten neu indexieren?",
+    "withCheck": "Die Neuindexierung wird MIT einer Konsistenzprüfung des Repositorys gestartet. Die Prüfung kann viel länger dauern als die Neuindexierung.",
+    "withoutCheck": "Die Neuindexierung wird ohne Konsistenzprüfung gestartet. Bei einem großen Repository kann sie lange dauern.",
+    "cancel": "Abbrechen",
+    "start": "Neuindexierung starten"
+  },
+  "result": {
+    "node": "Neuindexierung für den Knoten {{id}} angefordert. Der Knoten startet sie bei seiner nächsten Prüfung, standardmäßig innerhalb von 30 Sekunden.",
+    "all": "Neuindexierung für diese Knoten angefordert: {{nodes}}. Jeder Knoten startet sie bei seiner nächsten Prüfung, standardmäßig innerhalb von 30 Sekunden."
+  },
+  "error": {
+    "LOAD_FAILED": "Die Clusterknoten konnten nicht geladen werden. Laden Sie die Seite neu oder prüfen Sie das Serverprotokoll.",
+    "START_FAILED": "Die Neuindexierung konnte nicht angefordert werden. Prüfen Sie das Serverprotokoll.",
+    "SERVICE_UNAVAILABLE": "Der Dienst für die Neuindexierung ist nicht verfügbar. Prüfen Sie, ob das Modul gestartet ist.",
+    "ACCESS_DENIED": "Nur ein Serveradministrator kann eine Neuindexierung starten.",
+    "NOT_A_CLUSTER": "Dieser Server gehört zu keinem Cluster.",
+    "NODES_UNAVAILABLE": "Die Clusterknoten können nicht gelesen werden. Prüfen Sie, ob der Clusterbetrieb auf diesem Server gestartet ist.",
+    "UNKNOWN_NODE": "Dieser Knoten gehört nicht mehr zum Cluster. Laden Sie die Seite neu, um die Liste zu aktualisieren.",
+    "QUEUE_FAILED": "Die Anfrage konnte nicht für alle Knoten gespeichert werden. Prüfen Sie das Serverprotokoll."
+  }
+}

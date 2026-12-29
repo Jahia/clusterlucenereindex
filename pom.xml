@@ -61,7 +61,7 @@
     <packaging>bundle</packaging>
     <description>This is the custom module (clusterLuceneReindex) for running on a Jahia server.</description>
   <properties>
-    <yarn.arguments>build</yarn.arguments>
+    <yarn.arguments>build:production</yarn.arguments>
     <jahia-module-type>system</jahia-module-type>
     <!-- The administration page is a Vite remote, which needs app-shell 4.1 -->
     <jahia-depends>default,graphql-dxm-provider,app-shell=4.1</jahia-depends>
