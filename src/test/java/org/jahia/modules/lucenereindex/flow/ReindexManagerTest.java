@@ -1,14 +1,25 @@
 package org.jahia.modules.lucenereindex.flow;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+
+import javax.jcr.RepositoryException;
 
 import org.jahia.services.content.JCRNodeIteratorWrapper;
 import org.jahia.services.content.JCRNodeWrapper;
@@ -133,5 +144,64 @@ public class ReindexManagerTest {
 
         verify(existing, never()).setProperty(eq(PROP_CHECK_CONSISTENCY), anyBoolean());
         verify(existing, never()).saveSession();
+    }
+
+    /** Stands in for the Karaf Cellar node, which the manager reads by reflection. */
+    public static class FakeClusterNode {
+        private final String id;
+
+        public FakeClusterNode(String id) {
+            this.id = id;
+        }
+
+        public String getId() {
+            return id;
+        }
+    }
+
+    private ReindexManager managerWithNodes(String... ids) {
+        ReindexManager spied = spy(new ReindexManager());
+        LinkedHashSet<Object> nodes = new LinkedHashSet<>();
+        for (String id : ids) {
+            nodes.add(new FakeClusterNode(id));
+        }
+        doReturn(nodes).when(spied).getClusterNodes();
+        return spied;
+    }
+
+    @Test
+    public void listsTheResolvedNodeIdsInAStableOrder() {
+        assertEquals(Arrays.asList("node-a", "node-b"), managerWithNodes("node-b", null, "node-a").getClusterNodeIds());
+    }
+
+    @Test
+    public void listsNoNodeWhenTheClusterManagerIsUnavailable() {
+        ReindexManager spied = spy(new ReindexManager());
+        doReturn(null).when(spied).getClusterNodes();
+
+        assertEquals(Collections.emptyList(), spied.getClusterNodeIds());
+    }
+
+    @Test
+    public void fullReindexQueuesEveryNodeAndReturnsThem() throws Exception {
+        ReindexManager spied = managerWithNodes("node-a", "node-b");
+        doNothing().when(spied).putNodeForReindex(anyString(), anyBoolean());
+
+        assertEquals(Arrays.asList("node-a", "node-b"), spied.reindexFull(true));
+
+        verify(spied).putNodeForReindex("node-a", true);
+        verify(spied).putNodeForReindex("node-b", true);
+    }
+
+    @Test
+    public void fullReindexStillQueuesTheOtherNodesWhenOneFailsAndReportsIt() throws Exception {
+        ReindexManager spied = managerWithNodes("node-a", "node-b");
+        doThrow(new RepositoryException("boom")).when(spied).putNodeForReindex("node-a", false);
+        doNothing().when(spied).putNodeForReindex("node-b", false);
+
+        RepositoryException ex = assertThrows(RepositoryException.class, () -> spied.reindexFull(false));
+
+        assertTrue(ex.getMessage().contains("node-a"));
+        verify(spied).putNodeForReindex("node-b", false);
     }
 }
