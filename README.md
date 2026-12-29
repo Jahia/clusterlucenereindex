@@ -3,21 +3,48 @@
 A Jahia community module that lets a server administrator trigger a Lucene
 re-indexation on the nodes of a Jahia cluster, individually or all at once.
 
-This module must be installed on a Jahia **cluster** environment (>= 8.2.3.0) and
-activated for the **systemsite**.
+## Requirements
+
+- A Jahia **cluster**, version 8.2.3.11 or later. Outside a cluster, the page only says that there is no cluster.
+- The `app-shell` module, version 4.1.0 or later. Jahia 8.2.3.x ships an earlier one, so install it from the
+  Jahia store first. Without it, the module does not start.
+
+You do not have to activate the module on a site. Versions up to 2.0.0 needed it on the **systemsite**: after an
+upgrade you can leave that activation as it is, or remove it.
 
 ## How it works
 
-- A server-settings panel (**Administration → Server → System Health → Cluster Lucene
-  Index**) lists the current cluster members and offers a *Reindex* button per member
-  plus a *Reindex all* button.
-- Clicking a button posts to the `clusterReindex` action, which appends an entry to a
-  small JCR queue under `/settings/reindexAdmin` (one `jnt:nodeToReindex` node carrying
-  the target cluster member id).
+- The page **Administration → Server → System Health → Cluster Lucene Index** lists the current
+  cluster members, with a *Reindex* button for each one and a *Reindex all nodes* button. Each button
+  asks for a confirmation.
+- A request adds an entry to a small JCR queue under `/settings/reindexAdmin` (one
+  `jnt:nodeToReindex` node that carries the id of the target cluster member).
 - On every cluster node a background watchdog (`ClusterReindexationService`, scan interval
   configurable via OSGi, default 30s) polls the queue and, when it finds an entry for *its
   own* member id, triggers the local Lucene reindex and removes the entry. This is how each
   node reindexes its own search index.
+
+## GraphQL API
+
+The page uses this API, and a script can use it too:
+
+```graphql
+query {
+  clusterLuceneReindex { isCluster nodes { id } }
+}
+
+mutation {
+  clusterLuceneReindex { reindexNode(nodeId: "<cluster member id>", checkConsistency: false) }
+}
+
+mutation {
+  clusterLuceneReindex { reindexAllNodes(checkConsistency: false) }
+}
+```
+
+`reindexAllNodes` returns the ids of the members that it queued. A refusal has a stable `code` in the
+`extensions` of the error: `ACCESS_DENIED`, `NOT_A_CLUSTER`, `NODES_UNAVAILABLE`, `UNKNOWN_NODE`,
+`QUEUE_FAILED` or `SERVICE_UNAVAILABLE`.
 
 ## Consistency check
 
@@ -32,20 +59,23 @@ already queued, a new request with the check turns the check on for that entry.
 
 ## Permissions
 
-The `clusterReindex` action and the settings panel both require the **`adminUsers`**
-server-administration permission.
+The page and every field of the API require the **`adminUsers`** server-administration permission. To start a
+reindex, the user must also be a member of the server administrators group.
 
 ## Build & test
 
-Requires JDK 17 and Maven.
+Requires JDK 11 or later and Maven. Maven installs Node.js and Yarn for the interface.
 
 ```bash
-mvn clean install   # compiles, runs the unit tests (JUnit + Mockito) and packages the bundle
+mvn clean install   # runs the Java and the interface unit tests, and packages the bundle
+yarn lint           # checks the interface code
+yarn test           # runs the interface unit tests only
 ```
+
+See [tests/README.md](tests/README.md) for the end-to-end tests.
 
 ## Known limitations
 
-- UI strings in the JSP views are currently English-only (i18n externalisation is pending).
 - The reindex queue has no automatic expiry: an entry queued for a cluster member that
   leaves the cluster before claiming it is not swept automatically.
 

@@ -1,5 +1,8 @@
 package org.jahia.modules.lucenereindex.flow;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -84,52 +87,69 @@ public class ReindexManager {
     }
 
     /**
+     * Returns the ids of the cluster members, sorted. The list is empty when the members cannot be
+     * read, because a running cluster always has at least its local member.
+     */
+    public List<String> getClusterNodeIds() {
+        final Set<Object> nodes = getClusterNodes();
+        if (nodes == null) {
+            return Collections.emptyList();
+        }
+        final List<String> ids = new ArrayList<>();
+        for (Object clusterNode : nodes) {
+            final String id = getClusterId(clusterNode);
+            if (id == null) {
+                logger.warn("Skipping a cluster member whose id could not be resolved");
+            } else {
+                ids.add(id);
+            }
+        }
+        Collections.sort(ids);
+        return ids;
+    }
+
+    /**
      * Queues a re-index of one cluster member.
      *
      * @param nodeId           the cluster member id
      * @param checkConsistency {@code true} to run a repository consistency check after the
      *                         re-index; it can take much longer than the re-index itself
+     * @throws RepositoryException if the request cannot be stored in the queue
      */
-    public void putNodeForReindex(final String nodeId, final boolean checkConsistency) {
+    public void putNodeForReindex(final String nodeId, final boolean checkConsistency) throws RepositoryException {
         logger.info("Add Node {} to reindexation (consistency check: {})", nodeId, checkConsistency);
-        try {
-            JCRTemplate.getInstance().doExecuteWithSystemSession((JCRCallback<Object>) session -> {
-                addNodeForReindexIfAbsent(session, nodeId, checkConsistency);
-                return null;
-            });
-        } catch (RepositoryException ex) {
-            logger.error("Cannot add node to reindex list", ex);
-        }
+        JCRTemplate.getInstance().doExecuteWithSystemSession((JCRCallback<Object>) session -> {
+            addNodeForReindexIfAbsent(session, nodeId, checkConsistency);
+            return null;
+        });
     }
 
     /**
-     * Queues a re-index of every available cluster member.
+     * Queues a re-index of every available cluster member. A member that cannot be queued does not
+     * stop the others.
      *
      * @param checkConsistency {@code true} to run a repository consistency check after each
      *                         re-index; it can take much longer than the re-index itself
+     * @return the ids of the queued members
+     * @throws RepositoryException if at least one member could not be queued
      */
-    public void reindexFull(final boolean checkConsistency) {
+    public List<String> reindexFull(final boolean checkConsistency) throws RepositoryException {
         logger.info("Reindex all available cluster members (consistency check: {})", checkConsistency);
-        final Set<Object> nodes = getClusterNodes();
-        if (nodes == null) {
-            logger.warn("No cluster nodes found, skipping full reindex");
-            return;
-        }
-        for (Object clusterNode : nodes) {
-            final String nodeToReindex = getClusterId(clusterNode);
-            if (nodeToReindex == null) {
-                logger.warn("Skipping a cluster member whose id could not be resolved");
-                continue;
-            }
+        final List<String> queued = new ArrayList<>();
+        final List<String> failed = new ArrayList<>();
+        for (String nodeId : getClusterNodeIds()) {
             try {
-                JCRTemplate.getInstance().doExecuteWithSystemSession((JCRCallback<Object>) session -> {
-                    addNodeForReindexIfAbsent(session, nodeToReindex, checkConsistency);
-                    return null;
-                });
+                putNodeForReindex(nodeId, checkConsistency);
+                queued.add(nodeId);
             } catch (RepositoryException ex) {
-                logger.error("Cannot add node to reindex list", ex);
+                logger.error("Cannot add node {} to reindex list", nodeId, ex);
+                failed.add(nodeId);
             }
         }
+        if (!failed.isEmpty()) {
+            throw new RepositoryException("Cannot queue the reindex of " + failed);
+        }
+        return queued;
     }
 
     /**

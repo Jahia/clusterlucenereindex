@@ -1,6 +1,7 @@
 <jmix = 'http://www.jahia.org/jahia/mix/1.0'>
 <jnt = 'http://www.jahia.org/jahia/nt/1.0'>
 
+// Nothing renders this type any more. It stays because the templates that earlier versions imported use it.
 [jnt:clusterLuceneReindex] > jnt:content, jmix:studioOnly, jmix:siteComponent
 
 [jnt:reindexAdminInfo] > jnt:content

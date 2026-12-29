@@ -5,6 +5,13 @@ All notable changes to the clusterlucenereindex module are documented in this fi
 ## [Unreleased]
 
 ### Changed
+- **The administration page is now native.** A React page replaces the two JSPs and the iframe, at the
+  same place in the menu. It is available in English, French and German, and asks for a confirmation
+  before each reindex.
+- **The module no longer has to be activated on the systemsite.** An existing activation can stay.
+- **The module now requires Jahia 8.2.3.11 and `app-shell` 4.1.** Install `app-shell` 4.1.0 or later
+  first: Jahia 8.2.3.x ships an earlier version.
+- **A request that cannot be stored is now reported to the user**, not only to the server log.
 - **A reindexation no longer forces a consistency check** ([#2](https://github.com/Jahia/clusterlucenereindex/issues/2)).
   The watchdog now calls `JahiaRepositoryImpl.scheduleReindexing(boolean)` instead of
   `scheduleReindexing()`, which always ran the check. On a large repository the check can take
@@ -12,10 +19,17 @@ All notable changes to the clusterlucenereindex module are documented in this fi
   turn the check on, as in Jahia Tools. The choice is stored on the queue entry
   (`jnt:nodeToReindex`, new optional `checkConsistency` property), so the target member applies
   it. Entries queued by an older version run no check.
-- **The module now requires Jahia 8.2.3.0** (parent `jahia-modules` 8.2.3.0).
-  `scheduleReindexing(boolean)` does not exist on the 8.2.0.x line.
+
+### Added
+- **A GraphQL API**, `clusterLuceneReindex`, on `Query` and `Mutation`. It lists the cluster members and
+  starts a reindex.
+
+### Removed
+- **The `clusterReindex` action.** A script that posted to `settings.clusterReindex.do` must use the
+  GraphQL API.
 
 ### Security
+- **A reindex request for an unknown cluster member is refused**, instead of being queued for ever.
 - **The `clusterReindex` action now requires the `adminUsers` permission.** Triggering a
   (cluster-wide) Lucene reindex is a heavy, privileged operation; previously the action
   declared no required permission, so the Jahia dispatcher let any authenticated user
@@ -23,6 +37,9 @@ All notable changes to the clusterlucenereindex module are documented in this fi
   action input (`nodeId`) is also trimmed and rejected when blank.
 
 ### Fixed
+- **A reindex can be started again on Jahia 8.2.3.11.** The administrator check of the `clusterReindex`
+  action always failed there with an error 500 (`Site id not supported, use sitekey`), so no request was
+  queued. The GraphQL API reads the server administrators group instead.
 - **The menu entry of the module has an icon** in the server administration.
 - **Reindex requests are no longer silently lost.** The watchdog now schedules the local
   reindex *before* removing the queue entry, so a failure while scheduling no longer drops
